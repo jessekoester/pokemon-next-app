@@ -1,5 +1,5 @@
-import { pokemonDetailsQuery } from "@/app/shared/gql/pokemon-details";
-import { fetchPokemonFromGraphQL } from "@/app/shared/utils/details-utils";
+import { GetPokemonSpeciesAndSpriteDocument, GetPokemonSpeciesAndSpriteQuery, GetPokemonSpeciesAndSpriteQueryVariables } from "@/__generated__/graphql";
+import { gql } from "@/lib/gql-client";
 import { NextRequest, NextResponse } from "next/server";
 
 type PokemonResponse = {
@@ -14,12 +14,12 @@ export async function GET(
   // Main key with file structure based routing is the params comes from the [name] param that is wired up by the router
   // Must be at the specific route structure as: src/app/api/pokemon/details/[name]/route.ts
   const { name } = await context.params; 
-  const query = pokemonDetailsQuery;
   
   try {
       // Await the results and set them to state or throw an error
       // The PokeAPI doesn't play well with casing so we set the name to lowercase to ensure that it doesn't fail based on that.
-      const pokemonResults = await fetchPokemonFromGraphQL(query, { name: name.toLowerCase() });
+    const pokemonResults = await gql<GetPokemonSpeciesAndSpriteQuery, GetPokemonSpeciesAndSpriteQueryVariables>(GetPokemonSpeciesAndSpriteDocument, { name: name })
+      //await fetchPokemonFromGraphQL(query, { name: name.toLowerCase() });
       // To ensure that this handle multiple pokemon returned map these to an array of Pokemon data
       const mappedPokemon = pokemonResults.species.map((pokemon) => ({
         name: pokemon.name,

@@ -6,12 +6,17 @@
   "version": "0.1.0",
   "private": false,
   "scripts": {
+    "codegen": "graphql-codegen --config codegen.ts",
+    "codegen:watch": "graphql-codegen --config codegen.ts --watch",
     "dev": "next dev",
+    "prebuild": "yarn codegen",
     "build": "next build",
     "start": "next start",
     "lint": "eslint"
   },
   "dependencies": {
+    "dotenv": "^17.2.3",
+    "graphql": "^16.11.0",
     "next": "15.5.3",
     "node-fetch": "^3.3.2",
     "react": "19.1.0",
@@ -19,11 +24,16 @@
   },
   "devDependencies": {
     "@eslint/eslintrc": "^3",
+    "@graphql-codegen/cli": "^6.0.0",
+    "@graphql-codegen/typed-document-node": "^6.0.1",
+    "@graphql-codegen/typescript": "^5.0.1",
+    "@graphql-codegen/typescript-operations": "^5.0.1",
+    "@parcel/watcher": "^2.5.1",
     "@types/node": "^20",
     "@types/react": "^19",
     "@types/react-dom": "^19",
     "eslint": "^9",
     "eslint-config-next": "15.5.3",
-    "typescript": "^5"
+    "typescript": "^5.9.2"
   }
 }

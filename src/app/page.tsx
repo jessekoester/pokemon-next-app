@@ -1,10 +1,8 @@
 'use client'
 import { useEffect, useState } from "react";
 import styles from "./page.module.css";
-import { pokemonDetailsQuery } from "./shared/gql/pokemon-details";
-import { PokemonDetails, PokemonSearchParameter } from "./shared/types/pokemon-details-types";
-import { fetchPokemonFromGraphQL } from "./shared/utils/details-utils";
-
+import { GetPokemonSpeciesAndSpriteDocument, type GetPokemonSpeciesAndSpriteQuery, type GetPokemonSpeciesAndSpriteQueryVariables } from "@/__generated__/graphql";
+import { gql } from "@/lib/gql-client";
 
 export default function Home() {
   /*
@@ -26,18 +24,17 @@ export default function Home() {
     
   This example fetches the Pokemon data from an external API from the Pokemon graphQL endpoint and then updates the state.
   */
-  const [selectedPokemon, setSelectedPokemon] = useState<PokemonDetails | null>()
-  const [nameToSearch,] = useState<PokemonSearchParameter>({
+  const [selectedPokemon, setSelectedPokemon] = useState<GetPokemonSpeciesAndSpriteQuery | undefined>(undefined);
+  const [nameToSearch,] = useState<GetPokemonSpeciesAndSpriteQueryVariables>({
     "name": "charizard"
   })
-
-  const query = pokemonDetailsQuery;
 
   useEffect(() => {
       (async () => {
         try {
           // Await the results and set them to state or throw an error
-          const pokemonResults = await fetchPokemonFromGraphQL(query, nameToSearch);
+          const pokemonResults = await gql(GetPokemonSpeciesAndSpriteDocument, nameToSearch) || undefined
+
           if (pokemonResults) {
             setSelectedPokemon(pokemonResults)
           }
@@ -47,12 +44,13 @@ export default function Home() {
           e.errors.map((error: { message: unknown; }) => {
             throw new Error(`Could Not Retrieve Pokemon. Error: ${error.message}`)
           })
+          setSelectedPokemon(undefined)
         }
         // This second set of brackets is import because it immediatly invokes the ansyc function that was created
       })()
       // Define the dependency(s) that should be watched to trigger the userEffect in this case if the query or the variables changes
       // The userEffect will run and re-render
-    }, [query, nameToSearch])
+    }, [nameToSearch])
 
   return (
     <div className={styles.page}>
