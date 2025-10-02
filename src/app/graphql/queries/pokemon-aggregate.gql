@@ -1,0 +1,32 @@
+query GetPokemon($limit: Int, $offset: Int, $language: String) {
+  pokemon_aggregate(limit: $limit, offset: $offset, order_by: [ {
+     name: asc
+  }]) {
+    nodes {
+      name
+      height
+      weight
+      id
+      pokemonspecy {
+        pokemonspecies {
+          pokemonspeciesflavortexts(where: {
+            language:  {
+               name: {
+                _eq: $language
+               }
+            }
+          }) {
+            flavor_text
+          }
+        }
+      }
+      pokemonsprites(where: {
+        sprites:  {
+           _has_key: "other"
+        }
+      }) {
+        sprites
+      }
+    }
+  }
+}

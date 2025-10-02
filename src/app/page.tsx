@@ -1,8 +1,9 @@
 'use client'
 import { useEffect, useState } from "react";
 import styles from "./page.module.css";
-import { GetPokemonSpeciesAndSpriteDocument, type GetPokemonSpeciesAndSpriteQuery, type GetPokemonSpeciesAndSpriteQueryVariables } from "@/__generated__/graphql";
+import { GetPokemonWithSpritesDocument, type GetPokemonWithSpritesQuery, type GetPokemonWithSpritesQueryVariables } from "@/__generated__/graphql";
 import { gql } from "@/lib/gql-client";
+import { Sprite, Sprites, JSONType } from "./types/pokemon-sprites";
 
 export default function Home() {
   /*
@@ -24,16 +25,31 @@ export default function Home() {
     
   This example fetches the Pokemon data from an external API from the Pokemon graphQL endpoint and then updates the state.
   */
-  const [selectedPokemon, setSelectedPokemon] = useState<GetPokemonSpeciesAndSpriteQuery | undefined>(undefined);
-  const [nameToSearch,] = useState<GetPokemonSpeciesAndSpriteQueryVariables>({
-    "name": "charizard"
+  const [selectedPokemon, setSelectedPokemon] = useState<GetPokemonWithSpritesQuery | undefined>(undefined);
+  const [nameToSearch, setNameToSearch] = useState<GetPokemonWithSpritesQueryVariables>({
+    "name": "gengar"
   })
+  const [count, setCount] = useState(0)
+
+  const swapPokemon = ["charizard", "gengar", "wooper", "pikachu", "squirtle"]
+
+  useEffect(() => {
+    // Set a timeout to update the message after 2 seconds
+    const timerId = setTimeout(() => {
+      setNameToSearch({ name: swapPokemon[count] })
+      setCount(prevCount => prevCount + 1).      
+    }, 2000); // 2000 milliseconds = 2 seconds5
+    // Cleanup function: clear the timeout if the component unmounts
+    return () => {
+      clearTimeout(timerId);
+    };
+  }, []);
 
   useEffect(() => {
       (async () => {
         try {
           // Await the results and set them to state or throw an error
-          const pokemonResults = await gql(GetPokemonSpeciesAndSpriteDocument, nameToSearch) || undefined
+          const pokemonResults = await gql(GetPokemonWithSpritesDocument, nameToSearch) || undefined
 
           if (pokemonResults) {
             setSelectedPokemon(pokemonResults)
@@ -50,22 +66,23 @@ export default function Home() {
       })()
       // Define the dependency(s) that should be watched to trigger the userEffect in this case if the query or the variables changes
       // The userEffect will run and re-render
-    }, [nameToSearch])
-
+    }, [nameToSearch, count])
   return (
     <div className={styles.page}>
       <main className={styles.main}>
         <>
           {
-            selectedPokemon?.species.map(
-              (pokemon, id) => (
+            
+            selectedPokemon?.pokemon.map(
+              (pokemon) => (
                 // Since this is mapped the DOM element needs a unique key
                 <div key={`pokemon-name-${pokemon.name}`}>
+                  <img src={(pokemon.sprites[0].sprites as JSONType).other['official-artwork'].front_shiny} />
                   <h1 style={{ textTransform: "uppercase" }}>
                     {pokemon.name}
                   </h1>
                   <h3>
-                    {pokemon.flavorText.length ? pokemon.flavorText[id].flavor_text : 'No Flavor Text'}
+                    {pokemon.species?.flavorText.length ? pokemon.species.flavorText.map((flavor) => flavor.flavor_text) : 'No Flavor Text'}
                   </h3>
                 </div>
               )

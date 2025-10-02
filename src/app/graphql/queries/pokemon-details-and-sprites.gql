@@ -1,0 +1,30 @@
+query GetPokemonWithSprites($name: String!) {
+  pokemon(where: { name: { _eq: $name } }, limit: 1) {
+    id
+    name
+    height
+    weight
+
+    sprites: pokemonsprites(limit: 1) {
+      sprites
+    }
+
+    species: pokemonspecy {
+      name
+      base_happiness
+      is_legendary
+      is_mythical
+      generation { name }
+      pokemonhabitat { name }
+      flavorText: pokemonspeciesflavortexts(
+        where: {
+          language: { name: { _eq: "en" } }
+          version: { name: { _eq: "firered" } }
+        }
+        limit: 1
+      ) {
+        flavor_text
+      }
+    }
+  }
+}

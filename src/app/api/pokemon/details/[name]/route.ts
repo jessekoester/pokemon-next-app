@@ -1,11 +1,6 @@
-import { GetPokemonSpeciesAndSpriteDocument, GetPokemonSpeciesAndSpriteQuery, GetPokemonSpeciesAndSpriteQueryVariables } from "@/__generated__/graphql";
+import { GetPokemonWithSpritesDocument, type GetPokemonWithSpritesQuery, type GetPokemonWithSpritesQueryVariables } from "@/__generated__/graphql";
 import { gql } from "@/lib/gql-client";
 import { NextRequest, NextResponse } from "next/server";
-
-type PokemonResponse = {
-    name: string;
-    flavorText: { flavor_text: string }[];
-  }[];
 
 export async function GET(
   _req: NextRequest,
@@ -18,33 +13,14 @@ export async function GET(
   try {
       // Await the results and set them to state or throw an error
       // The PokeAPI doesn't play well with casing so we set the name to lowercase to ensure that it doesn't fail based on that.
-    const pokemonResults = await gql<GetPokemonSpeciesAndSpriteQuery, GetPokemonSpeciesAndSpriteQueryVariables>(GetPokemonSpeciesAndSpriteDocument, { name: name })
+    const pokemonResults = await gql<GetPokemonWithSpritesQuery, GetPokemonWithSpritesQueryVariables>(GetPokemonWithSpritesDocument, { name: name })
       //await fetchPokemonFromGraphQL(query, { name: name.toLowerCase() });
-      // To ensure that this handle multiple pokemon returned map these to an array of Pokemon data
-      const mappedPokemon = pokemonResults.species.map((pokemon) => ({
-        name: pokemon.name,
-        flavorText: pokemon.flavorText,
-      }));
 
       // Setup the Response to return the name and the flavorText
-      return pokemonResults.species.length ? NextResponse.json<PokemonResponse>(
-          mappedPokemon,
+    return NextResponse.json<GetPokemonWithSpritesQuery>(
+        pokemonResults,
         {
           status: 200
-        }
-        ) : NextResponse.json<PokemonResponse>(
-          [
-            {
-            name: `Pokemon not found for name: ${name}`,
-            flavorText: [
-              {
-                flavor_text: ''
-              }
-            ]
-          }
-        ],
-        { 
-          status: 404
         }
       )
       // eslint-disable-next-line @typescript-eslint/no-explicit-any
